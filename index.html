@@ -1089,8 +1089,8 @@
   tag('.treatment-card', 'up', 130);
   tag('.gallery-item', 'img', 130);
   tag('.before-after-title', 'left', 0);
-  tag('.before-after-card:nth-child(odd)', 'wipe-l', 0);
-  tag('.before-after-card:nth-child(even)', 'wipe-r', 0, 200);
+  tag('.before-after-card:nth-child(1)', 'wipe-l', 0);
+  tag('.before-after-card:nth-child(2)', 'wipe-r', 0, 200);
   tag('.gallery-cta-wrap', 'up', 0);
   tag('.about-img-wrap', 'left', 0);
   tag('.about-grid > div:last-child', 'right', 0, 150);
@@ -1318,27 +1318,6 @@
 .adm-lock-btn:hover{background:var(--accent);color:#fff;transform:rotate(-12deg) scale(1.1)}
 
 .adm-ok{font-size:13px;color:#1e4a4a;background:#e8f0f0;border-radius:10px;padding:12px 14px;text-align:center;font-weight:500}
-
-/* ===== EFEITOS EXTRAS ===== */
-html::after{content:"";position:fixed;inset:0;z-index:99999;pointer-events:none;background:linear-gradient(135deg,#143c3c,#2d6a6a);animation:fxCurtain 1.2s .25s cubic-bezier(.7,0,.2,1) forwards}
-@keyframes fxCurtain{to{clip-path:inset(0 0 100% 0);visibility:hidden}}
-.fx-glow{position:fixed;left:0;top:0;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;pointer-events:none;z-index:5;background:radial-gradient(circle,rgba(201,169,110,.15),transparent 62%);will-change:transform}
-.fx-ring{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1.5px solid rgba(201,169,110,.9);border-radius:50%;pointer-events:none;z-index:99998;transition:width .25s,height .25s,margin .25s,background .25s;will-change:transform}
-.fx-ring.big{width:66px;height:66px;margin:-33px 0 0 -33px;background:rgba(201,169,110,.14)}
-.fx-rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);animation:fxRip .7s ease-out forwards;pointer-events:none}
-@keyframes fxRip{to{transform:scale(1);opacity:0}}
-a[class*="btn"],.gallery-link{transition:translate .35s cubic-bezier(.2,.8,.2,1)}
-.badge{animation:fxBob 5s ease-in-out infinite}.badge:nth-child(even){animation-delay:-2.5s}
-@keyframes fxBob{50%{translate:0 -8px}}
-nav a:not([class*="btn"]):not([class*="logo"]):not([class*="brand"]){background:linear-gradient(var(--gold,#c9a96e),var(--gold,#c9a96e)) 0 100%/0 1px no-repeat;transition:background-size .45s}
-nav a:not([class*="btn"]):not([class*="logo"]):not([class*="brand"]):hover{background-size:100% 1px}
-.js .treatment-card[data-fx].in:hover,.js .before-after-card[data-fx].in:hover{transform:perspective(900px) translateY(-6px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
-.gallery-item img{transition:transform 1.2s cubic-bezier(.2,.8,.2,1),filter .6s}
-.gallery-item:hover img{transform:scale(1.08);filter:saturate(1.15)}
-.fx-top{position:fixed;left:18px;bottom:20px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#2d6a6a;box-shadow:0 8px 24px rgba(0,0,0,.18);cursor:pointer;z-index:90;opacity:0;transform:translateY(20px) scale(.8);transition:.4s;pointer-events:none;display:grid;place-items:center;font-size:18px}
-.fx-top.on{opacity:1;transform:none;pointer-events:auto}
-.fx-top svg{position:absolute;inset:0;transform:rotate(-90deg)}
-@media (prefers-reduced-motion:reduce){html::after,.fx-glow,.fx-ring{display:none!important}.badge{animation:none!important}}
 </style>
 <script>
 (function () {
@@ -1407,10 +1386,10 @@ nav a:not([class*="btn"]):not([class*="logo"]):not([class*="brand"]):hover{backg
   var LOGIN = '1234', SENHA = '1234';   /* usado só enquanto o banco não está ligado */
 
   var gal = D.querySelector('.gallery-grid');
+  var baImgs = $('.before-after-card img');
   var heroImg = D.querySelector('.hero-img'), aboutImg = D.querySelector('.about-img');
   var items = [];           /* fotos da galeria: {id, path, pos, src, alt} */
-  var singles = {}, singleRows = {};   /* hero, about */
-  var ba = { antes: [], depois: [] };   /* fotos do Antes & Depois: {id, path, pos, src} */
+  var singles = {}, singleRows = {};   /* hero, about, antes, depois */
   var STYLE = 'width:100%;height:100%;object-fit:cover;display:block;';
   var unlocked = false;
 
@@ -1456,13 +1435,7 @@ nav a:not([class*="btn"]):not([class*="logo"]):not([class*="brand"]):hover{backg
     return sb('/rest/v1/site_photos?select=*&order=position.asc').then(function (rows) {
       var g = rows.filter(function (r) { return r.slot === 'gallery'; });
       if (g.length) { items = g.map(function (r) { return { id: r.id, path: r.path, pos: r.position, src: r.url, alt: r.alt || '' }; }); previewGallery(); }
-      var nb = { antes: [], depois: [] };
-      rows.forEach(function (r) {
-        if (r.slot === 'antes' || r.slot === 'depois') nb[r.slot].push({ id: r.id, path: r.path, pos: r.position, src: r.url });
-        else if (r.slot !== 'gallery') { singles[r.slot] = r.url; singleRows[r.slot] = r; }
-      });
-      ['antes', 'depois'].forEach(function (s) { if (nb[s].length) ba[s] = nb[s]; });
-      previewBA();
+      rows.filter(function (r) { return r.slot !== 'gallery'; }).forEach(function (r) { singles[r.slot] = r.url; singleRows[r.slot] = r; });
       previewSingles();
     }).catch(function () { /* sem conexão: fica com as fotos que já estão no site */ });
   }
@@ -1509,13 +1482,9 @@ nav a:not([class*="btn"]):not([class*="logo"]):not([class*="brand"]):hover{backg
   function readCurrent() {
     items = $('.gallery-item img', gal).map(function (i) { return { src: i.getAttribute('src'), alt: i.getAttribute('alt') || '' }; });
     singles = {
-      hero: heroImg && heroImg.getAttribute('src'), about: aboutImg && aboutImg.getAttribute('src')
+      hero: heroImg && heroImg.getAttribute('src'), about: aboutImg && aboutImg.getAttribute('src'),
+      antes: baImgs[0] && baImgs[0].getAttribute('src'), depois: baImgs[1] && baImgs[1].getAttribute('src')
     };
-    ba = { antes: [], depois: [] };
-    $('.before-after-card').forEach(function (c) {
-      var im = c.querySelector('img'); if (!im) return;
-      ba[c.querySelector('.ba-after') ? 'depois' : 'antes'].push({ src: im.getAttribute('src') });
-    });
   }
   function previewGallery() {
     gal.innerHTML = '';
@@ -1528,22 +1497,8 @@ nav a:not([class*="btn"]):not([class*="logo"]):not([class*="brand"]):hover{backg
   function previewSingles() {
     if (heroImg && singles.hero) heroImg.src = singles.hero;
     if (aboutImg && singles.about) aboutImg.src = singles.about;
-  }
-  function previewBA() {
-    var g = D.querySelector('.before-after-grid'); if (!g) return;
-    g.innerHTML = '';
-    var n = Math.max(ba.antes.length, ba.depois.length);
-    for (var i = 0; i < n; i++) {
-      ['antes', 'depois'].forEach(function (k) {
-        var it = ba[k][i]; if (!it) return;
-        var lone = !ba[k === 'antes' ? 'depois' : 'antes'][i];
-        var d = D.createElement('div'); d.className = 'before-after-card in'; d.setAttribute('data-fx', k === 'antes' ? 'wipe-l' : 'wipe-r');
-        if (lone) d.style.cssText = 'grid-column:1 / -1;width:calc(50% - 6px);justify-self:center';
-        var l = D.createElement('div'); l.className = 'ba-label ' + (k === 'antes' ? 'ba-before' : 'ba-after'); l.textContent = k === 'antes' ? 'Antes' : 'Depois';
-        var im = D.createElement('img'); im.src = it.src; im.alt = k === 'antes' ? 'Antes do tratamento' : 'Depois do tratamento';
-        d.appendChild(l); d.appendChild(im); g.appendChild(d);
-      });
-    }
+    if (baImgs[0] && singles.antes) baImgs[0].src = singles.antes;
+    if (baImgs[1] && singles.depois) baImgs[1].src = singles.depois;
   }
 
   /* ---------- painel ---------- */
@@ -1553,7 +1508,7 @@ nav a:not([class*="btn"]):not([class*="logo"]):not([class*="brand"]):hover{backg
     '<div class="adm-head"><div><h2>Painel de fotos</h2><small>Dr. Eder Almagro · edite o site sem programar</small></div><button class="adm-x" aria-label="Fechar">×</button></div>' +
     '<div class="adm-body">' +
       '<div class="adm-sec"><h3>Galeria · Trabalhos</h3><p>Adicione, troque, reordene ou remova as fotos da galeria.</p><div class="adm-grid" id="admGal"></div><button class="adm-btn sec" id="admAdd">+ Adicionar fotos</button></div>' +
-      '<div class="adm-sec"><h3>Antes &amp; Depois</h3><p>Adicione, troque, reordene ou remova as fotos do comparativo. Cada linha mostra um "Antes" e um "Depois" lado a lado.</p><div class="adm-grid" id="admBA"></div><button class="adm-btn pri" id="admAddPair" style="margin-top:12px">+ Adicionar Antes &amp; Depois (novo par)</button><div id="admPair" style="display:none;margin-top:10px;border:1px solid #e4e0da;border-radius:12px;padding:10px;background:#fff"></div><button class="adm-btn sec" id="admAddA">+ Foto Antes</button><button class="adm-btn sec" id="admAddD">+ Foto Depois</button></div>' +
+      '<div class="adm-sec"><h3>Antes &amp; Depois</h3><p>Troque as duas fotos do comparativo.</p><div class="adm-grid" id="admBA"></div></div>' +
       '<div class="adm-sec"><h3>Foto principal e foto "Sobre"</h3><p>A foto grande do topo do site e a do Dr. na seção "Quem cuida de você".</p><div class="adm-grid" id="admSingles"></div></div>' +
     '</div>' +
     '<div class="adm-foot">' + (DB
@@ -1591,30 +1546,16 @@ nav a:not([class*="btn"]):not([class*="logo"]):not([class*="brand"]):hover{backg
       }));
     });
     var b = D.getElementById('admBA'); b.innerHTML = '';
-    var nBA = Math.max(ba.antes.length, ba.depois.length);
-    for (var r = 0; r < nBA; r++) {
-      [['antes', 'Antes'], ['depois', 'Depois']].forEach(function (k) {
-        var i = r, it = ba[k[0]][i];
-        if (!it) {
-          var e = D.createElement('div'); e.className = 'adm-card';
-          e.style.cssText = 'display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;min-height:96px;background:#f4f2ee;color:#8a8a8a;font:12px Inter,sans-serif';
-          e.textContent = 'Falta uma foto "' + k[1] + '"'; b.appendChild(e); return;
-        }
-        b.appendChild(card(it.src, '', { label: k[1] + ' ' + (i + 1), btns: [
-          ['←', 'Mover para antes', function () { moveBA(k[0], i, -1); }],
-          ['→', 'Mover para depois', function () { moveBA(k[0], i, 1); }],
-          ['↺', 'Trocar esta foto', function () { replaceBA(k[0], i); }],
-          ['✕', 'Remover', function () { removeBA(k[0], i); }, 'del']
-        ] }));
-      });
-    }
+    [['antes', 'Antes'], ['depois', 'Depois']].forEach(function (k) {
+      if (singles[k[0]]) b.appendChild(card(singles[k[0]], '', { label: k[1], btns: [['↺ Trocar foto', 'Trocar', function () { replaceSingle(k[0]); }]] }));
+    });
     var s = D.getElementById('admSingles'); s.innerHTML = '';
     [['hero', 'Foto principal (topo)'], ['about', 'Foto do Dr. (Sobre)']].forEach(function (k) {
       if (singles[k[0]]) s.appendChild(card(singles[k[0]], '', { label: k[1], btns: [['↺ Trocar foto', 'Trocar', function () { replaceSingle(k[0]); }]] }));
     });
   }
   function fail(e) { toast(e && e.message ? e.message : 'Algo deu errado com a foto.', true); }
-  function done(msg) { previewGallery(); previewSingles(); previewBA(); render(); toast(msg); }
+  function done(msg) { previewGallery(); previewSingles(); render(); toast(msg); }
 
   function move(i, d) {
     var j = i + d; if (j < 0 || j >= items.length) return;
@@ -1654,104 +1595,6 @@ nav a:not([class*="btn"]):not([class*="logo"]):not([class*="brand"]):hover{backg
       });
     }).catch(fail);
   }
-  /* ---------- Antes & Depois: adicionar, trocar, mover e remover ---------- */
-  function seedBA() {
-    var all = [];
-    ['antes', 'depois'].forEach(function (s) { ba[s].forEach(function (it) { all.push([s, it]); }); });
-    return all.reduce(function (p, x) {
-      return p.then(function () {
-        var s = x[0], it = x[1]; if (it.id) return;
-        return toBlob(it.src).then(upload).then(function (u) { return dbInsert({ slot: s, position: ba[s].indexOf(it), url: u.url, path: u.path, alt: '' }); })
-          .then(function (r) { it.id = r.id; it.path = r.path; it.pos = r.position; it.src = r.url; });
-      });
-    }, Promise.resolve());
-  }
-  function reposBA() {
-    return ['antes', 'depois'].reduce(function (p0, s) {
-      return ba[s].reduce(function (p, it, idx) { return p.then(function () { if (it.pos !== idx) { it.pos = idx; return dbPatch(it.id, { position: idx }); } }); }, p0);
-    }, Promise.resolve());
-  }
-  function moveBA(s, i, d) {
-    var L = ba[s], j = i + d; if (j < 0 || j >= L.length) return;
-    var go = function () { L.splice(j, 0, L.splice(i, 1)[0]); previewBA(); render(); return DB ? reposBA() : null; };
-    (DB ? (toast('Salvando…'), seedBA().then(go)) : Promise.resolve(go())).then(function () { if (DB) toast('Salvo ✔'); }).catch(fail);
-  }
-  function removeBA(s, i) {
-    var L = ba[s];
-    if (L.length <= 1) { toast('Deixe pelo menos 1 foto em "' + (s === 'antes' ? 'Antes' : 'Depois') + '". Para mudar, use ↺ Trocar.', true); return; }
-    if (!confirm('Remover esta foto?')) return;
-    (DB ? seedBA().then(function () { return dbDelete(L[i].id); }).then(function () { rmObject(L[i].path); }) : Promise.resolve())
-      .then(function () { L.splice(i, 1); previewBA(); render(); return DB ? reposBA() : null; })
-      .then(function () { toast('Foto removida ✔'); }).catch(fail);
-  }
-  function replaceBA(s, i) {
-    pick(false).then(function (f) {
-      if (!f[0]) return; toast('Salvando…');
-      return compress(f[0], 1200).then(function (u) {
-        if (!DB) { ba[s][i].src = u; return done('Foto trocada ✔'); }
-        return seedBA().then(function () { return toBlob(u); }).then(upload).then(function (up) {
-          var it = ba[s][i], old = it.path;
-          return dbPatch(it.id, { url: up.url, path: up.path }).then(function () { rmObject(old); it.src = up.url; it.path = up.path; done('Foto trocada ✔'); });
-        });
-      });
-    }).catch(fail);
-  }
-  function addBA(s) {
-    pick(true).then(function (fs) {
-      if (!fs.length) return; toast('Enviando ' + fs.length + ' foto(s)…');
-      return Promise.all(fs.map(function (f) { return compress(f, 1200); })).then(function (us) {
-        if (!DB) { us.forEach(function (u) { ba[s].push({ src: u }); }); return done(us.length + ' foto(s) adicionada(s) ✔'); }
-        return seedBA().then(function () {
-          return us.reduce(function (p, u) {
-            return p.then(function () {
-              return toBlob(u).then(upload).then(function (up) { return dbInsert({ slot: s, position: ba[s].length, url: up.url, path: up.path, alt: '' }); })
-                .then(function (r) { ba[s].push({ id: r.id, path: r.path, pos: r.position, src: r.url }); });
-            });
-          }, Promise.resolve());
-        }).then(function () { done(us.length + ' foto(s) adicionada(s) ✔ — já aparece para todos'); });
-      });
-    }).catch(fail);
-  }
-  /* novo par: escolhe a foto do Antes e a do Depois e adiciona as duas juntas */
-  var pair = { a: null, d: null };
-  function closePair() { pair = { a: null, d: null }; D.getElementById('admPair').style.display = 'none'; }
-  function pairUI() {
-    var box = D.getElementById('admPair'); box.innerHTML = ''; box.style.display = 'block';
-    var g = D.createElement('div'); g.className = 'adm-grid';
-    [['a', 'Antes'], ['d', 'Depois']].forEach(function (k) {
-      var c = D.createElement('div'); c.className = 'adm-card';
-      if (pair[k[0]]) { var im = D.createElement('img'); im.src = pair[k[0]]; im.alt = ''; c.appendChild(im); }
-      else { var e = D.createElement('div'); e.style.cssText = 'display:flex;align-items:center;justify-content:center;height:96px;background:#f4f2ee;color:#8a8a8a;font:12px Inter,sans-serif'; e.textContent = 'Sem foto'; c.appendChild(e); }
-      var l = D.createElement('div'); l.style.cssText = 'padding:6px 8px;font:600 12px Inter,sans-serif;color:#1e4a4a'; l.textContent = k[1]; c.appendChild(l);
-      var a = D.createElement('div'); a.className = 'adm-acts';
-      var x = D.createElement('button'); x.type = 'button'; x.style.fontSize = '13px'; x.textContent = pair[k[0]] ? '↺ Trocar foto' : 'Escolher foto';
-      x.onclick = function () {
-        pick(false).then(function (f) { if (!f[0]) return; return compress(f[0], 1200).then(function (u) { pair[k[0]] = u; pairUI(); }); }).catch(fail);
-      };
-      a.appendChild(x); c.appendChild(a); g.appendChild(c);
-    });
-    box.appendChild(g);
-    var ok = D.createElement('button'); ok.type = 'button'; ok.className = 'adm-btn pri'; ok.style.marginTop = '10px'; ok.textContent = 'Adicionar este par ao site';
-    ok.disabled = !(pair.a && pair.d); if (ok.disabled) ok.style.opacity = '.45'; ok.onclick = addPair; box.appendChild(ok);
-    var no = D.createElement('button'); no.type = 'button'; no.className = 'adm-btn sec'; no.textContent = 'Cancelar'; no.onclick = closePair; box.appendChild(no);
-  }
-  function addPair() {
-    var uA = pair.a, uD = pair.d; if (!uA || !uD) return;
-    toast('Salvando…');
-    if (!DB) { ba.antes.push({ src: uA }); ba.depois.push({ src: uD }); closePair(); return done('Par adicionado ✔'); }
-    seedBA().then(function () {
-      return [['antes', uA], ['depois', uD]].reduce(function (p, x) {
-        return p.then(function () {
-          return toBlob(x[1]).then(upload).then(function (up) { return dbInsert({ slot: x[0], position: ba[x[0]].length, url: up.url, path: up.path, alt: '' }); })
-            .then(function (r) { ba[x[0]].push({ id: r.id, path: r.path, pos: r.position, src: r.url }); });
-        });
-      }, Promise.resolve());
-    }).then(function () { closePair(); done('Par adicionado ✔ — já aparece para todos'); }).catch(fail);
-  }
-  D.getElementById('admAddPair').onclick = pairUI;
-  D.getElementById('admAddA').onclick = function () { addBA('antes'); };
-  D.getElementById('admAddD').onclick = function () { addBA('depois'); };
-
   D.getElementById('admAdd').onclick = function () {
     pick(true).then(function (fs) {
       if (!fs.length) return; toast('Enviando ' + fs.length + ' foto(s)…');
@@ -1784,21 +1627,7 @@ nav a:not([class*="btn"]):not([class*="logo"]):not([class*="brand"]):hover{backg
       });
       var set = function (el, v) { if (el && v) el.setAttribute('src', v); };
       set(doc.querySelector('.hero-img'), singles.hero); set(doc.querySelector('.about-img'), singles.about);
-      var bg = doc.querySelector('.before-after-grid');
-      if (bg) {
-        bg.innerHTML = '\n';
-        var nn = Math.max(ba.antes.length, ba.depois.length);
-        for (var q = 0; q < nn; q++) {
-          ['antes', 'depois'].forEach(function (k) {
-            var it = ba[k][q]; if (!it) return;
-            var d2 = doc.createElement('div'); d2.className = 'before-after-card';
-            if (!ba[k === 'antes' ? 'depois' : 'antes'][q]) d2.setAttribute('style', 'grid-column:1 / -1;width:calc(50% - 6px);justify-self:center');
-            var l2 = doc.createElement('div'); l2.className = 'ba-label ' + (k === 'antes' ? 'ba-before' : 'ba-after'); l2.textContent = k === 'antes' ? 'Antes' : 'Depois';
-            var i2 = doc.createElement('img'); i2.setAttribute('src', it.src); i2.setAttribute('alt', k === 'antes' ? 'Antes do tratamento' : 'Depois do tratamento');
-            d2.appendChild(l2); d2.appendChild(i2); bg.appendChild(d2); bg.appendChild(doc.createTextNode('\n'));
-          });
-        }
-      }
+      var b = doc.querySelectorAll('.before-after-card img'); set(b[0], singles.antes); set(b[1], singles.depois);
       var html = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
       var name = (url.split('/').pop() || '').indexOf('.html') > -1 ? url.split('/').pop() : 'index.html';
       var a = D.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = name;
@@ -1854,53 +1683,55 @@ nav a:not([class*="btn"]):not([class*="logo"]):not([class*="brand"]):hover{backg
 })();
 
 </script>
-<script>
-(function(){
-  var D=document,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
-  /* contadores nos números */
-  if(!reduce&&'IntersectionObserver' in window){
-    var co=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;co.unobserve(e.target);run(e.target);});},{threshold:.5});
-    D.querySelectorAll('.stat-item *').forEach(function(el){
-      if(el.children.length)return; var t=el.textContent.trim(),m=t.match(/^(\d[\d.,]*)(.*)$/); if(!m)return;
-      var raw=m[1],dec=/^\d+[.,]\d$/.test(raw),n=dec?parseFloat(raw.replace(',','.')):parseInt(raw.replace(/[.,]/g,''),10);
-      if(!isFinite(n)||n<=0)return; el._c={n:n,dec:dec,th:!dec&&/[.,]/.test(raw),suf:m[2],com:raw.indexOf(',')>-1}; paint(el,0); co.observe(el);
-    });
-  }
-  function paint(el,v){var c=el._c;el.textContent=(c.dec?v.toFixed(1).replace('.',c.com?',':'.'):(c.th?Math.round(v).toLocaleString('pt-BR'):String(Math.round(v))))+c.suf;}
-  function run(el){var c=el._c,t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/1500);paint(el,c.n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);})(t0);}
-  /* ripple nos botões */
-  D.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('a[class*="btn"],.gallery-link'); if(!b||reduce)return;
-    if(getComputedStyle(b).position==='static')b.style.position='relative'; b.style.overflow='hidden';
-    var r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,x=D.createElement('span'); x.className='fx-rip';
-    x.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px'; b.appendChild(x); setTimeout(function(){x.remove();},750);
-  });
-  /* voltar ao topo com anel de progresso */
-  var up=D.createElement('button'); up.className='fx-top'; up.setAttribute('aria-label','Voltar ao topo');
-  up.innerHTML='<svg width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="21" fill="none" stroke="#c9a96e" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="131.9" stroke-dashoffset="131.9"/></svg>↑';
-  up.onclick=function(){scrollTo({top:0,behavior:reduce?'auto':'smooth'});}; D.body.appendChild(up);
-  var ci=up.querySelector('circle');
-  addEventListener('scroll',function(){var h=D.documentElement.scrollHeight-innerHeight,y=scrollY;up.classList.toggle('on',y>600);ci.style.strokeDashoffset=131.9*(1-(h>0?y/h:0));},{passive:true});
-  if(reduce||!fine)return;
-  /* luz e anel que seguem o mouse */
-  var g=D.createElement('div'),r=D.createElement('div'); g.className='fx-glow'; r.className='fx-ring'; D.body.appendChild(g); D.body.appendChild(r);
-  var mx=innerWidth/2,my=innerHeight/2,gx=mx,gy=my,rx=mx,ry=my;
-  addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;r.classList.toggle('big',!!(e.target.closest&&e.target.closest('a,button,.gallery-item,.before-after-card,.treatment-card')));},{passive:true});
-  (function loop(){gx+=(mx-gx)*.08;gy+=(my-gy)*.08;rx+=(mx-rx)*.22;ry+=(my-ry)*.22;
-    g.style.transform='translate('+gx+'px,'+gy+'px)';r.style.transform='translate('+rx+'px,'+ry+'px)';requestAnimationFrame(loop);})();
-  /* botões magnéticos */
-  D.addEventListener('mousemove',function(e){
-    var b=e.target.closest&&e.target.closest('a[class*="btn"],.gallery-link'); if(!b)return;
-    var q=b.getBoundingClientRect(); b.style.translate=((e.clientX-q.left-q.width/2)*.22)+'px '+((e.clientY-q.top-q.height/2)*.35)+'px';
-  });
-  D.addEventListener('mouseout',function(e){var b=e.target.closest&&e.target.closest('a[class*="btn"],.gallery-link'); if(b)b.style.translate='';});
-  /* inclinação 3D nos cartões */
-  D.addEventListener('mousemove',function(e){
-    var c=e.target.closest&&e.target.closest('.treatment-card,.before-after-card'); if(!c)return; var q=c.getBoundingClientRect();
-    c.style.setProperty('--ry',((e.clientX-q.left)/q.width-.5)*10+'deg'); c.style.setProperty('--rx',-((e.clientY-q.top)/q.height-.5)*10+'deg');
-  });
-  D.addEventListener('mouseout',function(e){var c=e.target.closest&&e.target.closest('.treatment-card,.before-after-card'); if(c){c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg');}});
-})();
-</script>
+
+<style id="mobile-center">
+/* ===== CENTRALIZAÇÃO MOBILE ===== */
+@media (max-width: 900px) {
+  /* hero tem estilo inline com 2 colunas: força 1 coluna centralizada */
+  .hero { grid-template-columns: 1fr !important; justify-items: center !important; gap: 40px !important; padding: 48px 20px 48px !important; text-align: center; }
+  .hero > div { width: 100%; max-width: 560px; margin-left: auto; margin-right: auto; }
+  .hero-rating { justify-content: center; flex-wrap: wrap; }
+  .hero-desc { margin-left: auto; margin-right: auto; }
+  .hero-actions { justify-content: center; }
+  .hero-img-wrap { margin: 0 auto; }
+  .hero-badges { flex-wrap: wrap; justify-content: center; white-space: normal; gap: 8px; width: 100%; }
+
+  section { padding: 56px 20px; text-align: center; }
+  nav { padding: 0 16px; }
+  .nav-inner { justify-content: center; gap: 16px; }
+  .nav-brand { align-items: center; text-align: center; }
+
+  .stats-strip { margin-left: 20px; margin-right: 20px; max-width: none; padding: 0; }
+
+  .treatments-header { justify-content: center; text-align: center; }
+  .treatment-card { text-align: center; padding: 28px 20px; }
+
+  .gallery-header { text-align: center; }
+  .gallery-grid { justify-content: center; }
+  .before-after-title { text-align: center; }
+
+  .about-grid { justify-items: center; text-align: center; }
+  .about-img-wrap { width: 100%; max-width: 560px; margin: 0 auto; }
+  .about-text { margin-left: auto; margin-right: auto; }
+
+  .location-grid { justify-items: center; text-align: center; }
+  .location-grid > div { width: 100%; max-width: 560px; margin: 0 auto; }
+  .location-actions { justify-content: center; }
+  .hours-list li { flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+  .hours-list .time { text-align: center; }
+  .map-wrap { margin: 0 auto; }
+
+  footer { text-align: center; }
+  .footer-inner { flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .footer-links { justify-content: center; }
+}
+@media (max-width: 540px) {
+  .hero-actions { align-items: stretch; width: 100%; }
+  .hero-actions a { width: 100%; justify-content: center; }
+  .location-actions { flex-direction: column; align-items: stretch; }
+  .location-actions a { justify-content: center; }
+  .gallery-grid-4 { justify-content: center; }
+}
+</style>
 </body>
 </html>
