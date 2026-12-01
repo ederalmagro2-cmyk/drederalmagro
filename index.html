@@ -1613,7 +1613,7 @@
     '<div class="adm-head"><div><h2>Painel de fotos</h2><small>Dr. Eder Almagro · edite o site sem programar</small></div><button class="adm-x" aria-label="Fechar">×</button></div>' +
     '<div class="adm-body">' +
       '<div class="adm-sec"><h3>Galeria · Trabalhos</h3><p>Adicione, troque, reordene ou remova as fotos da galeria.</p><div class="adm-grid" id="admGal"></div><button class="adm-btn sec" id="admAdd">+ Adicionar fotos</button></div>' +
-      '<div class="adm-sec"><h3>Antes &amp; Depois</h3><p>Troque as duas fotos do comparativo.</p><div class="adm-grid" id="admBA"></div></div>' +
+      '<div class="adm-sec"><h3>Antes &amp; Depois</h3><p>Adicione ou troque as fotos do comparativo.</p><div class="adm-grid" id="admBA"></div><div id="admBABtns"></div></div>' +
       '<div class="adm-sec"><h3>Foto principal e foto "Sobre"</h3><p>A foto grande do topo do site e a do Dr. na seção "Quem cuida de você".</p><div class="adm-grid" id="admSingles"></div></div>' +
     '</div>' +
     '<div class="adm-foot">' + (DB
@@ -1651,6 +1651,7 @@
       }));
     });
     var b = D.getElementById('admBA'); b.innerHTML = '';
+    var bb = D.getElementById('admBABtns'); bb.innerHTML = '';
     [['antes', 'Antes'], ['depois', 'Depois']].forEach(function (k) {
       var slot = k[0], label = k[1];
       if (singles[slot]) {
@@ -1664,6 +1665,15 @@
         btn.onclick = (function(s){ return function(){ replaceSingle(s); }; })(slot);
         acts.appendChild(btn); empty.appendChild(acts); b.appendChild(empty);
       }
+    });
+    /* botões de adicionar para slots que já têm foto (troca) + slots vazios via botão extra */
+    [['antes', '+ Foto Antes'], ['depois', '+ Foto Depois']].forEach(function (k) {
+      var slot = k[0], label = k[1];
+      if (!singles[slot]) return; /* já aparece como card vazio acima */
+      var addBtn = D.createElement('button'); addBtn.type = 'button'; addBtn.className = 'adm-btn sec'; addBtn.textContent = label;
+      addBtn.style.marginRight = '8px';
+      addBtn.onclick = (function(s){ return function(){ replaceSingle(s); }; })(slot);
+      bb.appendChild(addBtn);
     });
     var s = D.getElementById('admSingles'); s.innerHTML = '';
     [['hero', 'Foto principal (topo)'], ['about', 'Foto do Dr. (Sobre)']].forEach(function (k) {
