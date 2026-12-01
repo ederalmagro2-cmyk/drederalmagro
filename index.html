@@ -1449,7 +1449,7 @@
     if (extra) for (var k in extra) h[k] = extra[k];
     return fetch(CONFIG.url + path, { method: method || 'GET', headers: h, body: body != null ? JSON.stringify(body) : undefined }).then(function (r) {
       if (write && (r.status === 401 || r.status === 403)) { token = null; unlocked = false; closePanel(); toast('Sua sessão expirou. Entre de novo.', true); throw new Error('Sessão expirada'); }
-      if (!r.ok) throw new Error('Não consegui salvar (erro ' + r.status + ').');
+      if (!r.ok) return r.text().then(function (t) { var m = ''; try { var j = JSON.parse(t); m = j.message || j.hint || ''; } catch (e) {} throw new Error('Não consegui salvar (erro ' + r.status + ')' + (m ? ': ' + m : '.')); });
       return r.text().then(function (t) { return t ? JSON.parse(t) : null; });
     });
   }
@@ -1477,8 +1477,8 @@
     return sb('/rest/v1/site_photos?select=*&order=position.asc').then(function (rows) {
       var g = rows.filter(function (r) { return r.slot === 'gallery'; });
       if (g.length) { items = g.map(function (r) { return { id: r.id, path: r.path, pos: r.position, src: r.url, alt: r.alt || '' }; }); previewGallery(); }
-      baItems = rows.filter(function (r) { return r.slot === 'ba'; }).map(function (r) { return { id: r.id, path: r.path, pos: r.position, src: r.url, alt: r.alt === 'depois' ? 'depois' : 'antes' }; });
-      rows.filter(function (r) { return r.slot !== 'gallery' && r.slot !== 'ba'; }).forEach(function (r) { singles[r.slot] = r.url; singleRows[r.slot] = r; });
+      baItems = rows.filter(function (r) { return (r.slot === 'antes' || r.slot === 'depois') && r.position > 0; }).map(function (r) { return { id: r.id, path: r.path, pos: r.position, src: r.url, alt: r.slot }; });
+      rows.filter(function (r) { return r.slot !== 'gallery' && !((r.slot === 'antes' || r.slot === 'depois') && r.position > 0); }).forEach(function (r) { singles[r.slot] = r.url; singleRows[r.slot] = r; });
       previewSingles(); previewBA();
     }).catch(function () { /* sem conexão: fica com as fotos que já estão no site */ });
   }
@@ -1682,7 +1682,7 @@
 
   /* ---------- antes & depois: fotos extras ---------- */
   function reposBA() {
-    return baItems.reduce(function (p, it, idx) { return p.then(function () { if (it.pos !== idx) { it.pos = idx; return dbPatch(it.id, { position: idx }); } }); }, Promise.resolve());
+    return baItems.reduce(function (p, it, idx) { return p.then(function () { if (it.pos !== idx + 1) { it.pos = idx + 1; return dbPatch(it.id, { position: idx + 1 }); } }); }, Promise.resolve());
   }
   function moveBA(i, d) {
     var j = i + d; if (j < 0 || j >= baItems.length) return;
@@ -1692,7 +1692,7 @@
   function flipBA(i) {
     var it = baItems[i], v = it.alt === 'antes' ? 'depois' : 'antes';
     var go = function () { it.alt = v; previewBA(); render(); toast('Agora é "' + (v === 'depois' ? 'Depois' : 'Antes') + '" ✔'); };
-    if (DB) dbPatch(it.id, { alt: v }).then(go).catch(fail); else go();
+    if (DB) dbPatch(it.id, { slot: v, alt: v }).then(go).catch(fail); else go();
   }
   function removeBA(i) {
     if (!confirm('Remover esta foto do Antes & Depois?')) return;
@@ -1723,8 +1723,8 @@
         if (!DB) { baItems = baItems.concat(news); return done(msg); }
         return news.reduce(function (p, n) {
           return p.then(function () {
-            return toBlob(n.src).then(upload).then(function (up) { return dbInsert({ slot: 'ba', position: baItems.length, url: up.url, path: up.path, alt: n.alt }); })
-              .then(function (r) { baItems.push({ id: r.id, path: r.path, pos: r.position, src: r.url, alt: r.alt }); });
+            return toBlob(n.src).then(upload).then(function (up) { return dbInsert({ slot: n.alt, position: baItems.length + 1, url: up.url, path: up.path, alt: n.alt }); })
+              .then(function (r) { baItems.push({ id: r.id, path: r.path, pos: r.position, src: r.url, alt: r.slot }); });
           });
         }, Promise.resolve()).then(function () { done(msg + ' — já aparece para todos'); });
       });
