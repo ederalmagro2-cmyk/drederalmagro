@@ -1531,6 +1531,15 @@
     });
     c.appendChild(a); return c;
   }
+  function slotCard(key, label) {
+    if (singles[key]) return card(singles[key], '', { label: label, btns: [['↺ Trocar foto', 'Trocar', function () { replaceSingle(key); }]] });
+    var c = D.createElement('div'); c.className = 'adm-card';
+    var l = D.createElement('div'); l.style.cssText = 'padding:6px 8px;font:600 12px Inter,sans-serif;color:#1e4a4a'; l.textContent = label; c.appendChild(l);
+    var e = D.createElement('div'); e.style.cssText = 'padding:18px 8px;text-align:center;font:400 12px Inter,sans-serif;color:#6b6b6b'; e.textContent = 'Sem foto'; c.appendChild(e);
+    var a = D.createElement('div'); a.className = 'adm-acts';
+    var x = D.createElement('button'); x.type = 'button'; x.textContent = '＋ Adicionar foto'; x.onclick = function () { replaceSingle(key); };
+    a.appendChild(x); c.appendChild(a); return c;
+  }
   function render() {
     var g = D.getElementById('admGal'); g.innerHTML = '';
     items.forEach(function (it, i) {
@@ -1547,11 +1556,11 @@
     });
     var b = D.getElementById('admBA'); b.innerHTML = '';
     [['antes', 'Antes'], ['depois', 'Depois']].forEach(function (k) {
-      if (singles[k[0]]) b.appendChild(card(singles[k[0]], '', { label: k[1], btns: [['↺ Trocar foto', 'Trocar', function () { replaceSingle(k[0]); }]] }));
+      b.appendChild(slotCard(k[0], k[1]));
     });
     var s = D.getElementById('admSingles'); s.innerHTML = '';
     [['hero', 'Foto principal (topo)'], ['about', 'Foto do Dr. (Sobre)']].forEach(function (k) {
-      if (singles[k[0]]) s.appendChild(card(singles[k[0]], '', { label: k[1], btns: [['↺ Trocar foto', 'Trocar', function () { replaceSingle(k[0]); }]] }));
+      s.appendChild(slotCard(k[0], k[1]));
     });
   }
   function fail(e) { toast(e && e.message ? e.message : 'Algo deu errado com a foto.', true); }
