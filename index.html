@@ -626,9 +626,9 @@
 
   /* RESPONSIVE */
   @media (max-width: 900px) {
-    .hero { grid-template-columns: 1fr; gap: 40px; padding: 48px 20px 60px; }
+    .hero { grid-template-columns: 1fr; gap: 40px; }
     .hero-img-placeholder, .hero-img { aspect-ratio: 3/2; }
-    .hero-badges { position: static; transform: none; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+    .hero-badges { position: static; transform: none; justify-content: center; margin-top: 16px; }
     .stats-strip { grid-template-columns: repeat(2, 1fr); }
     .treatments-grid { grid-template-columns: 1fr; }
     .gallery-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 180px); }
@@ -639,111 +639,10 @@
     .location-grid { grid-template-columns: 1fr; }
     .map-wrap { height: 280px; }
   }
-
-  /* ===== MOBILE (<= 480px): centralização total e sem zoom ===== */
-  @media (max-width: 480px) {
-    /* evita overflow horizontal causador de zoom */
-    html, body { overflow-x: hidden; width: 100%; }
-
-    /* NAV */
-    nav { padding: 0 16px; }
-    .nav-inner { height: 56px; }
-    .nav-name { font-size: 13px; }
-    .nav-sub { font-size: 10px; }
-    .nav-cta { font-size: 12px; padding: 7px 14px; }
-
-    /* HERO — coluna única, centralizado */
-    .hero {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 40px 16px 48px;
-      gap: 32px;
-    }
-    .hero-rating { justify-content: center; }
-    .hero-title { font-size: clamp(26px, 7.5vw, 36px); }
-    .hero-desc { font-size: 15px; max-width: 100%; }
-    .hero-actions {
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-    }
-    .btn-primary, .btn-secondary {
-      justify-content: center;
-      width: 100%;
-      max-width: 320px;
-      font-size: 15px;
-      padding: 14px 20px;
-    }
-    .hero-img-wrap { width: 100%; max-width: 380px; }
-    .hero-img, .hero-img-placeholder { aspect-ratio: 4/3; border-radius: 14px; }
-    .hero-badges {
-      position: static;
-      transform: none;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 12px;
-      width: 100%;
-      max-width: 340px;
-      white-space: normal;
-    }
-    .badge { padding: 10px 12px; border-radius: 10px; }
-    .badge-num { font-size: 17px; }
-
-    /* STATS */
-    .stats-strip {
-      grid-template-columns: 1fr 1fr;
-      margin: 32px 16px 0;
-    }
-    .stat-item { padding: 20px 12px; }
-    .stat-num { font-size: 22px; }
-    .stat-label { font-size: 11px; }
-
-    /* SECTIONS */
-    section { padding: 56px 16px; }
-    .section-title { font-size: clamp(22px, 6vw, 30px); }
-
-    /* TREATMENTS — 1 coluna */
-    .treatments-grid { grid-template-columns: 1fr; }
-    .treatments-header { flex-direction: column; align-items: flex-start; }
-    .treatment-card { padding: 28px 24px; }
-    .treatment-num { font-size: 36px; }
-    .treatment-title { font-size: 16px; }
-
-    /* GALLERY */
-    .gallery-grid {
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: repeat(4, 140px);
-    }
-    .gallery-grid-4 { grid-template-rows: repeat(2, 140px); }
-    .before-after-grid { grid-template-columns: 1fr; }
-    .before-after-card { aspect-ratio: 16/9; }
-
-    /* ABOUT */
-    .about-grid { grid-template-columns: 1fr; gap: 32px; }
-    .about-title { font-size: clamp(24px, 7vw, 36px); }
-    .about-img-wrap { aspect-ratio: 4/3; }
-
-    /* LOCATION */
-    .location-grid { grid-template-columns: 1fr; gap: 32px; }
-    .location-actions { flex-direction: column; gap: 8px; }
-    .btn-outline {
-      width: 100%;
-      justify-content: center;
-      text-align: center;
-    }
-    .map-wrap { height: 240px; }
-    .hours-list li { font-size: 13px; }
-
-    /* FOOTER */
-    .footer-inner { flex-direction: column; align-items: flex-start; gap: 16px; }
-    .footer-links { flex-wrap: wrap; gap: 14px; }
-
-    /* WHATSAPP */
-    .wa-float { bottom: 16px; right: 16px; width: 50px; height: 50px; }
+  @media (max-width: 540px) {
+    .stats-strip { grid-template-columns: repeat(2, 1fr); }
+    .hero-actions { flex-direction: column; }
+    .btn-primary, .btn-secondary { justify-content: center; }
   }
 
   /* ============ EFFECTS ============ */
@@ -933,7 +832,7 @@
 </nav>
 
 <!-- HERO -->
-<div class="hero container">
+<div class="hero container" style="max-width: var(--max); margin: 0 auto; padding: 80px 24px 60px; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;">
   <div>
     <div class="hero-rating">
       <span class="hero-stars">★★★★★</span>
@@ -1129,10 +1028,6 @@
     background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%);
     box-shadow:0 4px 20px rgba(214,36,159,.4);transition:transform .2s,box-shadow .2s;animation:waIn .8s var(--ease) 1.2s both}
   .ig-float:hover{transform:scale(1.08);box-shadow:0 6px 28px rgba(214,36,159,.55)}
-  @media (max-width:480px){
-    .wa-float{bottom:16px;right:16px;}
-    .ig-float{bottom:80px;right:16px;}
-  }
 </style>
 <!-- WHATSAPP FLOAT -->
 <a href="https://wa.me/5517991799970?text=Olá%2C%20gostaria%20de%20agendar%20uma%20avaliação" class="wa-float" target="_blank" rel="noopener" aria-label="Contato via WhatsApp">
@@ -1194,8 +1089,8 @@
   tag('.treatment-card', 'up', 130);
   tag('.gallery-item', 'img', 130);
   tag('.before-after-title', 'left', 0);
-  tag('.before-after-card:nth-child(1)', 'wipe-l', 0);
-  tag('.before-after-card:nth-child(2)', 'wipe-r', 0, 200);
+  tag('.before-after-card:nth-child(odd)', 'wipe-l', 0);
+  tag('.before-after-card:nth-child(even)', 'wipe-r', 0, 200);
   tag('.gallery-cta-wrap', 'up', 0);
   tag('.about-img-wrap', 'left', 0);
   tag('.about-grid > div:last-child', 'right', 0, 150);
@@ -1491,10 +1386,10 @@
   var LOGIN = '1234', SENHA = '1234';   /* usado só enquanto o banco não está ligado */
 
   var gal = D.querySelector('.gallery-grid');
-  var baImgs = $('.before-after-card img');
   var heroImg = D.querySelector('.hero-img'), aboutImg = D.querySelector('.about-img');
   var items = [];           /* fotos da galeria: {id, path, pos, src, alt} */
-  var singles = {}, singleRows = {};   /* hero, about, antes, depois */
+  var singles = {}, singleRows = {};   /* hero, about */
+  var ba = { antes: [], depois: [] };   /* fotos do Antes & Depois: {id, path, pos, src} */
   var STYLE = 'width:100%;height:100%;object-fit:cover;display:block;';
   var unlocked = false;
 
@@ -1540,7 +1435,13 @@
     return sb('/rest/v1/site_photos?select=*&order=position.asc').then(function (rows) {
       var g = rows.filter(function (r) { return r.slot === 'gallery'; });
       if (g.length) { items = g.map(function (r) { return { id: r.id, path: r.path, pos: r.position, src: r.url, alt: r.alt || '' }; }); previewGallery(); }
-      rows.filter(function (r) { return r.slot !== 'gallery'; }).forEach(function (r) { singles[r.slot] = r.url; singleRows[r.slot] = r; });
+      var nb = { antes: [], depois: [] };
+      rows.forEach(function (r) {
+        if (r.slot === 'antes' || r.slot === 'depois') nb[r.slot].push({ id: r.id, path: r.path, pos: r.position, src: r.url });
+        else if (r.slot !== 'gallery') { singles[r.slot] = r.url; singleRows[r.slot] = r; }
+      });
+      ['antes', 'depois'].forEach(function (s) { if (nb[s].length) ba[s] = nb[s]; });
+      previewBA();
       previewSingles();
     }).catch(function () { /* sem conexão: fica com as fotos que já estão no site */ });
   }
@@ -1587,9 +1488,13 @@
   function readCurrent() {
     items = $('.gallery-item img', gal).map(function (i) { return { src: i.getAttribute('src'), alt: i.getAttribute('alt') || '' }; });
     singles = {
-      hero: heroImg && heroImg.getAttribute('src'), about: aboutImg && aboutImg.getAttribute('src'),
-      antes: baImgs[0] && baImgs[0].getAttribute('src'), depois: baImgs[1] && baImgs[1].getAttribute('src')
+      hero: heroImg && heroImg.getAttribute('src'), about: aboutImg && aboutImg.getAttribute('src')
     };
+    ba = { antes: [], depois: [] };
+    $('.before-after-card').forEach(function (c) {
+      var im = c.querySelector('img'); if (!im) return;
+      ba[c.querySelector('.ba-after') ? 'depois' : 'antes'].push({ src: im.getAttribute('src') });
+    });
   }
   function previewGallery() {
     gal.innerHTML = '';
@@ -1602,8 +1507,22 @@
   function previewSingles() {
     if (heroImg && singles.hero) heroImg.src = singles.hero;
     if (aboutImg && singles.about) aboutImg.src = singles.about;
-    if (baImgs[0] && singles.antes) baImgs[0].src = singles.antes;
-    if (baImgs[1] && singles.depois) baImgs[1].src = singles.depois;
+  }
+  function previewBA() {
+    var g = D.querySelector('.before-after-grid'); if (!g) return;
+    g.innerHTML = '';
+    var n = Math.max(ba.antes.length, ba.depois.length);
+    for (var i = 0; i < n; i++) {
+      ['antes', 'depois'].forEach(function (k) {
+        var it = ba[k][i]; if (!it) return;
+        var lone = !ba[k === 'antes' ? 'depois' : 'antes'][i];
+        var d = D.createElement('div'); d.className = 'before-after-card in'; d.setAttribute('data-fx', k === 'antes' ? 'wipe-l' : 'wipe-r');
+        if (lone) d.style.cssText = 'grid-column:1 / -1;width:calc(50% - 6px);justify-self:center';
+        var l = D.createElement('div'); l.className = 'ba-label ' + (k === 'antes' ? 'ba-before' : 'ba-after'); l.textContent = k === 'antes' ? 'Antes' : 'Depois';
+        var im = D.createElement('img'); im.src = it.src; im.alt = k === 'antes' ? 'Antes do tratamento' : 'Depois do tratamento';
+        d.appendChild(l); d.appendChild(im); g.appendChild(d);
+      });
+    }
   }
 
   /* ---------- painel ---------- */
@@ -1613,7 +1532,7 @@
     '<div class="adm-head"><div><h2>Painel de fotos</h2><small>Dr. Eder Almagro · edite o site sem programar</small></div><button class="adm-x" aria-label="Fechar">×</button></div>' +
     '<div class="adm-body">' +
       '<div class="adm-sec"><h3>Galeria · Trabalhos</h3><p>Adicione, troque, reordene ou remova as fotos da galeria.</p><div class="adm-grid" id="admGal"></div><button class="adm-btn sec" id="admAdd">+ Adicionar fotos</button></div>' +
-      '<div class="adm-sec"><h3>Antes &amp; Depois</h3><p>Adicione ou troque as fotos do comparativo.</p><div class="adm-grid" id="admBA"></div><div id="admBABtns"></div></div>' +
+      '<div class="adm-sec"><h3>Antes &amp; Depois</h3><p>Adicione, troque, reordene ou remova as fotos do comparativo. Cada linha mostra um "Antes" e um "Depois" lado a lado.</p><div class="adm-grid" id="admBA"></div><button class="adm-btn sec" id="admAddA">+ Foto Antes</button><button class="adm-btn sec" id="admAddD">+ Foto Depois</button></div>' +
       '<div class="adm-sec"><h3>Foto principal e foto "Sobre"</h3><p>A foto grande do topo do site e a do Dr. na seção "Quem cuida de você".</p><div class="adm-grid" id="admSingles"></div></div>' +
     '</div>' +
     '<div class="adm-foot">' + (DB
@@ -1651,37 +1570,30 @@
       }));
     });
     var b = D.getElementById('admBA'); b.innerHTML = '';
-    var bb = D.getElementById('admBABtns'); bb.innerHTML = '';
-    [['antes', 'Antes'], ['depois', 'Depois']].forEach(function (k) {
-      var slot = k[0], label = k[1];
-      if (singles[slot]) {
-        b.appendChild(card(singles[slot], '', { label: label, btns: [['↺ Trocar foto', 'Trocar', function () { replaceSingle(slot); }]] }));
-      } else {
-        var empty = D.createElement('div'); empty.className = 'adm-card';
-        var lbl = D.createElement('div'); lbl.style.cssText = 'padding:6px 8px;font:600 12px Inter,sans-serif;color:#1e4a4a'; lbl.textContent = label; empty.appendChild(lbl);
-        var ph = D.createElement('div'); ph.style.cssText = 'height:80px;display:flex;align-items:center;justify-content:center;color:#b0aca4;font-size:12px;border:1px dashed #e4e0da;border-radius:8px;margin:0 8px 8px'; ph.textContent = 'Sem foto'; empty.appendChild(ph);
-        var acts = D.createElement('div'); acts.className = 'adm-acts';
-        var btn = D.createElement('button'); btn.type = 'button'; btn.textContent = '+ Adicionar foto'; btn.title = 'Adicionar foto ' + label;
-        btn.onclick = (function(s){ return function(){ replaceSingle(s); }; })(slot);
-        acts.appendChild(btn); empty.appendChild(acts); b.appendChild(empty);
-      }
-    });
-    /* botões de adicionar para slots que já têm foto (troca) + slots vazios via botão extra */
-    [['antes', '+ Foto Antes'], ['depois', '+ Foto Depois']].forEach(function (k) {
-      var slot = k[0], label = k[1];
-      if (!singles[slot]) return; /* já aparece como card vazio acima */
-      var addBtn = D.createElement('button'); addBtn.type = 'button'; addBtn.className = 'adm-btn sec'; addBtn.textContent = label;
-      addBtn.style.marginRight = '8px';
-      addBtn.onclick = (function(s){ return function(){ replaceSingle(s); }; })(slot);
-      bb.appendChild(addBtn);
-    });
+    var nBA = Math.max(ba.antes.length, ba.depois.length);
+    for (var r = 0; r < nBA; r++) {
+      [['antes', 'Antes'], ['depois', 'Depois']].forEach(function (k) {
+        var i = r, it = ba[k[0]][i];
+        if (!it) {
+          var e = D.createElement('div'); e.className = 'adm-card';
+          e.style.cssText = 'display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;min-height:96px;background:#f4f2ee;color:#8a8a8a;font:12px Inter,sans-serif';
+          e.textContent = 'Falta uma foto "' + k[1] + '"'; b.appendChild(e); return;
+        }
+        b.appendChild(card(it.src, '', { label: k[1] + ' ' + (i + 1), btns: [
+          ['←', 'Mover para antes', function () { moveBA(k[0], i, -1); }],
+          ['→', 'Mover para depois', function () { moveBA(k[0], i, 1); }],
+          ['↺', 'Trocar esta foto', function () { replaceBA(k[0], i); }],
+          ['✕', 'Remover', function () { removeBA(k[0], i); }, 'del']
+        ] }));
+      });
+    }
     var s = D.getElementById('admSingles'); s.innerHTML = '';
     [['hero', 'Foto principal (topo)'], ['about', 'Foto do Dr. (Sobre)']].forEach(function (k) {
       if (singles[k[0]]) s.appendChild(card(singles[k[0]], '', { label: k[1], btns: [['↺ Trocar foto', 'Trocar', function () { replaceSingle(k[0]); }]] }));
     });
   }
   function fail(e) { toast(e && e.message ? e.message : 'Algo deu errado com a foto.', true); }
-  function done(msg) { previewGallery(); previewSingles(); render(); toast(msg); }
+  function done(msg) { previewGallery(); previewSingles(); previewBA(); render(); toast(msg); }
 
   function move(i, d) {
     var j = i + d; if (j < 0 || j >= items.length) return;
@@ -1721,6 +1633,67 @@
       });
     }).catch(fail);
   }
+  /* ---------- Antes & Depois: adicionar, trocar, mover e remover ---------- */
+  function seedBA() {
+    var all = [];
+    ['antes', 'depois'].forEach(function (s) { ba[s].forEach(function (it) { all.push([s, it]); }); });
+    return all.reduce(function (p, x) {
+      return p.then(function () {
+        var s = x[0], it = x[1]; if (it.id) return;
+        return toBlob(it.src).then(upload).then(function (u) { return dbInsert({ slot: s, position: ba[s].indexOf(it), url: u.url, path: u.path, alt: '' }); })
+          .then(function (r) { it.id = r.id; it.path = r.path; it.pos = r.position; it.src = r.url; });
+      });
+    }, Promise.resolve());
+  }
+  function reposBA() {
+    return ['antes', 'depois'].reduce(function (p0, s) {
+      return ba[s].reduce(function (p, it, idx) { return p.then(function () { if (it.pos !== idx) { it.pos = idx; return dbPatch(it.id, { position: idx }); } }); }, p0);
+    }, Promise.resolve());
+  }
+  function moveBA(s, i, d) {
+    var L = ba[s], j = i + d; if (j < 0 || j >= L.length) return;
+    var go = function () { L.splice(j, 0, L.splice(i, 1)[0]); previewBA(); render(); return DB ? reposBA() : null; };
+    (DB ? (toast('Salvando…'), seedBA().then(go)) : Promise.resolve(go())).then(function () { if (DB) toast('Salvo ✔'); }).catch(fail);
+  }
+  function removeBA(s, i) {
+    var L = ba[s];
+    if (L.length <= 1) { toast('Deixe pelo menos 1 foto em "' + (s === 'antes' ? 'Antes' : 'Depois') + '". Para mudar, use ↺ Trocar.', true); return; }
+    if (!confirm('Remover esta foto?')) return;
+    (DB ? seedBA().then(function () { return dbDelete(L[i].id); }).then(function () { rmObject(L[i].path); }) : Promise.resolve())
+      .then(function () { L.splice(i, 1); previewBA(); render(); return DB ? reposBA() : null; })
+      .then(function () { toast('Foto removida ✔'); }).catch(fail);
+  }
+  function replaceBA(s, i) {
+    pick(false).then(function (f) {
+      if (!f[0]) return; toast('Salvando…');
+      return compress(f[0], 1200).then(function (u) {
+        if (!DB) { ba[s][i].src = u; return done('Foto trocada ✔'); }
+        return seedBA().then(function () { return toBlob(u); }).then(upload).then(function (up) {
+          var it = ba[s][i], old = it.path;
+          return dbPatch(it.id, { url: up.url, path: up.path }).then(function () { rmObject(old); it.src = up.url; it.path = up.path; done('Foto trocada ✔'); });
+        });
+      });
+    }).catch(fail);
+  }
+  function addBA(s) {
+    pick(true).then(function (fs) {
+      if (!fs.length) return; toast('Enviando ' + fs.length + ' foto(s)…');
+      return Promise.all(fs.map(function (f) { return compress(f, 1200); })).then(function (us) {
+        if (!DB) { us.forEach(function (u) { ba[s].push({ src: u }); }); return done(us.length + ' foto(s) adicionada(s) ✔'); }
+        return seedBA().then(function () {
+          return us.reduce(function (p, u) {
+            return p.then(function () {
+              return toBlob(u).then(upload).then(function (up) { return dbInsert({ slot: s, position: ba[s].length, url: up.url, path: up.path, alt: '' }); })
+                .then(function (r) { ba[s].push({ id: r.id, path: r.path, pos: r.position, src: r.url }); });
+            });
+          }, Promise.resolve());
+        }).then(function () { done(us.length + ' foto(s) adicionada(s) ✔ — já aparece para todos'); });
+      });
+    }).catch(fail);
+  }
+  D.getElementById('admAddA').onclick = function () { addBA('antes'); };
+  D.getElementById('admAddD').onclick = function () { addBA('depois'); };
+
   D.getElementById('admAdd').onclick = function () {
     pick(true).then(function (fs) {
       if (!fs.length) return; toast('Enviando ' + fs.length + ' foto(s)…');
@@ -1753,7 +1726,21 @@
       });
       var set = function (el, v) { if (el && v) el.setAttribute('src', v); };
       set(doc.querySelector('.hero-img'), singles.hero); set(doc.querySelector('.about-img'), singles.about);
-      var b = doc.querySelectorAll('.before-after-card img'); set(b[0], singles.antes); set(b[1], singles.depois);
+      var bg = doc.querySelector('.before-after-grid');
+      if (bg) {
+        bg.innerHTML = '\n';
+        var nn = Math.max(ba.antes.length, ba.depois.length);
+        for (var q = 0; q < nn; q++) {
+          ['antes', 'depois'].forEach(function (k) {
+            var it = ba[k][q]; if (!it) return;
+            var d2 = doc.createElement('div'); d2.className = 'before-after-card';
+            if (!ba[k === 'antes' ? 'depois' : 'antes'][q]) d2.setAttribute('style', 'grid-column:1 / -1;width:calc(50% - 6px);justify-self:center');
+            var l2 = doc.createElement('div'); l2.className = 'ba-label ' + (k === 'antes' ? 'ba-before' : 'ba-after'); l2.textContent = k === 'antes' ? 'Antes' : 'Depois';
+            var i2 = doc.createElement('img'); i2.setAttribute('src', it.src); i2.setAttribute('alt', k === 'antes' ? 'Antes do tratamento' : 'Depois do tratamento');
+            d2.appendChild(l2); d2.appendChild(i2); bg.appendChild(d2); bg.appendChild(doc.createTextNode('\n'));
+          });
+        }
+      }
       var html = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
       var name = (url.split('/').pop() || '').indexOf('.html') > -1 ? url.split('/').pop() : 'index.html';
       var a = D.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = name;
