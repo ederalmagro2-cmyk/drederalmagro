@@ -1532,7 +1532,7 @@
     '<div class="adm-head"><div><h2>Painel de fotos</h2><small>Dr. Eder Almagro · edite o site sem programar</small></div><button class="adm-x" aria-label="Fechar">×</button></div>' +
     '<div class="adm-body">' +
       '<div class="adm-sec"><h3>Galeria · Trabalhos</h3><p>Adicione, troque, reordene ou remova as fotos da galeria.</p><div class="adm-grid" id="admGal"></div><button class="adm-btn sec" id="admAdd">+ Adicionar fotos</button></div>' +
-      '<div class="adm-sec"><h3>Antes &amp; Depois</h3><p>Adicione, troque, reordene ou remova as fotos do comparativo. Cada linha mostra um "Antes" e um "Depois" lado a lado.</p><div class="adm-grid" id="admBA"></div><button class="adm-btn sec" id="admAddA">+ Foto Antes</button><button class="adm-btn sec" id="admAddD">+ Foto Depois</button></div>' +
+      '<div class="adm-sec"><h3>Antes &amp; Depois</h3><p>Adicione, troque, reordene ou remova as fotos do comparativo. Cada linha mostra um "Antes" e um "Depois" lado a lado.</p><div class="adm-grid" id="admBA"></div><button class="adm-btn pri" id="admAddPair" style="margin-top:12px">+ Adicionar Antes &amp; Depois (novo par)</button><div id="admPair" style="display:none;margin-top:10px;border:1px solid #e4e0da;border-radius:12px;padding:10px;background:#fff"></div><button class="adm-btn sec" id="admAddA">+ Foto Antes</button><button class="adm-btn sec" id="admAddD">+ Foto Depois</button></div>' +
       '<div class="adm-sec"><h3>Foto principal e foto "Sobre"</h3><p>A foto grande do topo do site e a do Dr. na seção "Quem cuida de você".</p><div class="adm-grid" id="admSingles"></div></div>' +
     '</div>' +
     '<div class="adm-foot">' + (DB
@@ -1691,6 +1691,43 @@
       });
     }).catch(fail);
   }
+  /* novo par: escolhe a foto do Antes e a do Depois e adiciona as duas juntas */
+  var pair = { a: null, d: null };
+  function closePair() { pair = { a: null, d: null }; D.getElementById('admPair').style.display = 'none'; }
+  function pairUI() {
+    var box = D.getElementById('admPair'); box.innerHTML = ''; box.style.display = 'block';
+    var g = D.createElement('div'); g.className = 'adm-grid';
+    [['a', 'Antes'], ['d', 'Depois']].forEach(function (k) {
+      var c = D.createElement('div'); c.className = 'adm-card';
+      if (pair[k[0]]) { var im = D.createElement('img'); im.src = pair[k[0]]; im.alt = ''; c.appendChild(im); }
+      else { var e = D.createElement('div'); e.style.cssText = 'display:flex;align-items:center;justify-content:center;height:96px;background:#f4f2ee;color:#8a8a8a;font:12px Inter,sans-serif'; e.textContent = 'Sem foto'; c.appendChild(e); }
+      var l = D.createElement('div'); l.style.cssText = 'padding:6px 8px;font:600 12px Inter,sans-serif;color:#1e4a4a'; l.textContent = k[1]; c.appendChild(l);
+      var a = D.createElement('div'); a.className = 'adm-acts';
+      var x = D.createElement('button'); x.type = 'button'; x.style.fontSize = '13px'; x.textContent = pair[k[0]] ? '↺ Trocar foto' : 'Escolher foto';
+      x.onclick = function () {
+        pick(false).then(function (f) { if (!f[0]) return; return compress(f[0], 1200).then(function (u) { pair[k[0]] = u; pairUI(); }); }).catch(fail);
+      };
+      a.appendChild(x); c.appendChild(a); g.appendChild(c);
+    });
+    box.appendChild(g);
+    var ok = D.createElement('button'); ok.type = 'button'; ok.className = 'adm-btn pri'; ok.style.marginTop = '10px'; ok.textContent = 'Adicionar este par ao site';
+    ok.disabled = !(pair.a && pair.d); if (ok.disabled) ok.style.opacity = '.45'; ok.onclick = addPair; box.appendChild(ok);
+    var no = D.createElement('button'); no.type = 'button'; no.className = 'adm-btn sec'; no.textContent = 'Cancelar'; no.onclick = closePair; box.appendChild(no);
+  }
+  function addPair() {
+    var uA = pair.a, uD = pair.d; if (!uA || !uD) return;
+    toast('Salvando…');
+    if (!DB) { ba.antes.push({ src: uA }); ba.depois.push({ src: uD }); closePair(); return done('Par adicionado ✔'); }
+    seedBA().then(function () {
+      return [['antes', uA], ['depois', uD]].reduce(function (p, x) {
+        return p.then(function () {
+          return toBlob(x[1]).then(upload).then(function (up) { return dbInsert({ slot: x[0], position: ba[x[0]].length, url: up.url, path: up.path, alt: '' }); })
+            .then(function (r) { ba[x[0]].push({ id: r.id, path: r.path, pos: r.position, src: r.url }); });
+        });
+      }, Promise.resolve());
+    }).then(function () { closePair(); done('Par adicionado ✔ — já aparece para todos'); }).catch(fail);
+  }
+  D.getElementById('admAddPair').onclick = pairUI;
   D.getElementById('admAddA').onclick = function () { addBA('antes'); };
   D.getElementById('admAddD').onclick = function () { addBA('depois'); };
 
